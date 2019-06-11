@@ -25,3 +25,29 @@ Trivially, transformations between the same color space maps any color to itself
     System.out.println(rgbRedOne.equals(rgbRedTwo)); // "true"
 
 Currently, there are only two color spaces that are implemented for this library. However, this implies that transitivity is vacuously true.
+
+## RGBColor
+One of the color spaces currently implemented is RGB space, which describes a color by quantifying the amount of each additive primary color it is composed of. The amount of each additive primary color is enclosed by integers on the range [0, 255]. This range is largely influenced by the ability to describe hex color codes with two orders of magnitude in base sixteen for each primary color (in the form #rrggbb). In order to maintain closure for adding elements in RGB space, modulo operations are used when changing the amount of each additive primary color. For instance, suppose the amount of red were quantified at the value 400. We should expect the following our color to yield the value 144 instead. The following code exemplifies this.
+
+    RGBColor rgbRed = new RGBColor(255, 0, 0);
+    System.out.println(rgbRed.getRed()); // "255"
+    rgbRed.setRed(400); // outside of expected range.
+    System.out.println(rgbRed.getRed()); //"144"
+
+## HSLColor
+The other color space currently implemented is HSL space, which describes color by its hue (base color), saturation (color intensity), and lightness (degree of brightness) levels. Hue is enclosed on the range [0, 360], whereas the values for saturation and lightness are enclosed on the range [0, 1]. Just like with additive primary colors in RGB space, any values for hue that are not in the expected range undergo modulo operations. For instance, if the amount of hue were set at 400, we should expect our color to yield 40 instead. The following code exemplifies this.
+
+    HSLColor hslColor = new HSLColor(0, 1.00, .50);
+    System.out.println(hslColor.getHue()); // "0"
+    hslColor.setHue(400); // outside of expected range.
+    System.out.println(hslColor.getHue()); // "40"
+
+If the amount of lightness or saturation were set outside of the expected range, the resulting value is set to the closest boundary point. For instance, setting the lightness at a value of 1.2 would yield 1.0, and setting the saturation at a value of -.5 would yield 0.0. The following code exemplifies this.
+
+    HSLColor hslColor = new HSLColor(0, 0.50, 0.50);
+    System.out.println(hslColor.getSaturation()); // "0.50"
+    System.out.println(hslColor.getLightness()); // "0.50"
+    hslColor.setSaturation(1.2); // outside of expected range.
+    hslColor.setLightness(-.50); // outside of expected range.
+    System.out.println(hslColor.getSaturation()); // "1.0"
+    System.out.println(hslColor.getLightness()); // "0.0"
